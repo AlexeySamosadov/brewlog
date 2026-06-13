@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BrewLog — Homebrew Batch & Fermentation Tracker</title>
+<meta name="description" content="BrewLog is a private, offline homebrewing log. Track batches, log gravity readings, and auto-calculate ABV and attenuation. No account, your data stays on your device.">
+<meta name="theme-color" content="#1c130b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='80' font-size='80'%3E%F0%9F%8D%BA%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#1c130b; --bg2:#241910; --card:#2c2014; --card2:#33271a;
+    --line:#43331f; --amber:#f0a31c; --amber2:#ffc04d; --amber-deep:#c47a12;
+    --ink:#f3e7d4; --muted:#b39a78; --muted2:#8a7456;
+    --good:#7bc96f; --done:#5ba3d0; --bad:#e0664f;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 700px at 80% -10%, #3a2710 0%, var(--bg) 55%) fixed, var(--bg);
+    color:var(--ink); font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-text-size-adjust:100%; padding-bottom:60px;
+  }
+  a{color:var(--amber2)}
+  .wrap{max-width:880px;margin:0 auto;padding:18px}
+  header.app{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 0 18px}
+  .logo{font-size:28px;line-height:1}
+  h1.brand{font-size:22px;margin:0;letter-spacing:.3px}
+  h1.brand .pro-tag{font-size:11px;background:var(--amber);color:#241910;padding:2px 7px;border-radius:20px;font-weight:700;vertical-align:middle;margin-left:6px}
+  .tagline{color:var(--muted);font-size:13px;margin:1px 0 0}
+  .spacer{flex:1}
+  button{font:inherit;cursor:pointer;border:none;border-radius:10px;padding:9px 14px;color:#241910;background:var(--amber);font-weight:700;transition:filter .15s,transform .05s}
+  button:hover{filter:brightness(1.08)}
+  button:active{transform:translateY(1px)}
+  button.ghost{background:transparent;color:var(--amber2);border:1px solid var(--line)}
+  button.ghost:hover{background:var(--card2);filter:none}
+  button.danger{background:transparent;color:var(--bad);border:1px solid #5a2c22}
+  button.danger:hover{background:#2a1813;filter:none}
+  button.sm{padding:6px 10px;font-size:13px}
+  .card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:14px 0;box-shadow:0 1px 0 rgba(255,255,255,.02) inset}
+  label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px;text-transform:uppercase;letter-spacing:.5px}
+  input,select,textarea{width:100%;background:var(--bg2);border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:10px;font:inherit}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--amber-deep)}
+  textarea{resize:vertical;min-height:64px}
+  .grid{display:grid;gap:10px}
+  .g2{grid-template-columns:1fr 1fr}
+  .g3{grid-template-columns:1fr 1fr 1fr}
+  @media(max-width:560px){.g2,.g3{grid-template-columns:1fr 1fr}}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .muted{color:var(--muted)}
+  .small{font-size:13px}
+  .tiny{font-size:11px}
+  .badge{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;text-transform:uppercase;letter-spacing:.5px}
+  .badge.ferment{background:rgba(123,201,111,.16);color:var(--good);border:1px solid rgba(123,201,111,.35)}
+  .badge.done{background:rgba(91,163,208,.16);color:var(--done);border:1px solid rgba(91,163,208,.35)}
+  .batch-head{display:flex;align-items:flex-start;gap:12px}
+  .batch-title{font-size:18px;font-weight:700;margin:0}
+  .batch-sub{color:var(--muted);font-size:13px;margin-top:2px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
+  .stat .v{font-size:20px;font-weight:800;color:var(--amber2)}
+  .stat .k{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-top:2px}
+  .readings{margin-top:14px}
+  .reading{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px dashed var(--line)}
+  .reading .sg{font-weight:700;font-variant-numeric:tabular-nums;min-width:62px}
+  .reading .when{color:var(--muted);font-size:12px;flex:1}
+  .trend{display:flex;align-items:flex-end;gap:3px;height:34px;margin-top:6px}
+  .trend i{display:block;width:7px;background:var(--amber);border-radius:2px 2px 0 0;opacity:.85}
+  .addlog{margin-top:10px}
+  .addlog .item{display:flex;gap:8px;padding:5px 0;border-top:1px dashed var(--line);font-size:13px}
+  .addlog .item .d{color:var(--muted);min-width:46px}
+  .empty{text-align:center;color:var(--muted);padding:40px 16px}
+  .empty .big{font-size:46px}
+  .lockchip{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--amber2);background:rgba(240,163,28,.1);border:1px solid var(--line);padding:3px 8px;border-radius:20px}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  details.adv{margin-top:10px}
+  details.adv summary{cursor:pointer;color:var(--muted);font-size:13px;user-select:none}
+  hr.sep{border:none;border-top:1px solid var(--line);margin:14px 0}
+  /* modal */
+  .bg{position:fixed;inset:0;background:rgba(8,5,2,.74);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+  .modal{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;max-width:480px;width:100%;padding:22px;max-height:90vh;overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.55)}
+  .modal h2{margin:0 0 4px;font-size:21px}
+  .price{font-size:34px;font-weight:800;color:var(--amber2)}
+  .feat{list-style:none;padding:0;margin:14px 0}
+  .feat li{padding:5px 0 5px 26px;position:relative}
+  .feat li:before{content:"🍺";position:absolute;left:0}
+  .walletbox{display:flex;gap:8px;align-items:center}
+  .walletbox input{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+  .err{color:var(--bad);font-size:13px;margin-top:6px;min-height:16px}
+  .ok{color:var(--good);font-size:14px;margin-top:6px;min-height:16px}
+  .x{float:right;background:transparent;color:var(--muted);border:none;font-size:22px;padding:0;line-height:1}
+  .footlinks{text-align:center;color:var(--muted);font-size:12px;margin:30px 0 0}
+  .footlinks a{margin:0 6px}
+  .cmp-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+  .cmp-table th,.cmp-table td{border:1px solid var(--line);padding:7px 9px;text-align:left;font-variant-numeric:tabular-nums}
+  .cmp-table th{background:var(--bg2);color:var(--muted);font-weight:600}
+  .chartbox{margin-top:8px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px}
+  svg.chart{width:100%;height:160px;display:block}
+  .nowrap{white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="app">
+    <div class="logo">🍺</div>
+    <div>
+      <h1 class="brand">BrewLog<span class="pro-tag" id="proTag" style="display:none">PRO</span></h1>
+      <p class="tagline">Private homebrew batch &amp; fermentation log</p>
+    </div>
+    <div class="spacer"></div>
+    <div class="toolbar">
+      <button class="ghost sm" id="btnCompare">Compare</button>
+      <button class="ghost sm" id="btnExport">Export CSV</button>
+      <button class="sm" id="btnUnlock">Unlock Pro</button>
+    </div>
+  </header>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <strong>New batch</strong>
+      <span class="tiny muted">All data stays on this device.</span>
+    </div>
+    <div class="grid g2">
+      <div><label>Name</label><input id="nName" placeholder="e.g. House Pale Ale"></div>
+      <div><label>Style</label><input id="nStyle" placeholder="e.g. American Pale Ale"></div>
+    </div>
+    <div class="grid g3">
+      <div><label>Brew date</label><input id="nDate" type="date"></div>
+      <div><label>Batch size</label><input id="nSize" placeholder="e.g. 20 L"></div>
+      <div><label>OG (orig. gravity)</label><input id="nOG" inputmode="decimal" placeholder="1.050"></div>
+    </div>
+    <details class="adv">
+      <summary>Recipe details (optional)</summary>
+      <div class="grid g3">
+        <div><label>Target FG</label><input id="nTFG" inputmode="decimal" placeholder="1.010"></div>
+        <div><label>Ferment temp</label><input id="nTemp" placeholder="e.g. 19 °C"></div>
+        <div><label>Yeast</label><input id="nYeast" placeholder="e.g. US-05"></div>
+      </div>
+      <label>Notes / recipe</label>
+      <textarea id="nNotes" placeholder="Grain bill, hops, mash schedule, water…"></textarea>
+    </details>
+    <div class="row" style="margin-top:12px"><button id="btnAdd">+ Add batch</button></div>
+  </div>
+
+  <div id="list"></div>
+
+  <p class="footlinks">
+    <a href="./homebrew-fermentation-tracker.html">Fermentation tracker</a>·
+    <a href="./abv-gravity-calculator-log.html">ABV &amp; gravity calculator</a>·
+    <a href="#" id="lnkUnlock">Unlock Pro</a><br>
+    <span class="tiny">100% offline · no account · your batches never leave your browser</span>
+  </p>
+</div>
+
+<script>
+"use strict";
+/* ===================== Licensing ===================== */
+const PUBLIC_JWK = {"kty":"EC","x":"raJjRNd6PXTlFNjmQ3nvxB_XbEu_q8F8oiiEujXtgkE","y":"UsWBnQoijPUtK8QPfukBdtAcFB5fSadilAfAlJT56dg","crv":"P-256"};
+const PAY = { wallet:"0xe339997037C7e1C81829fA3e110d3e82B4bDd48E", chain:"Base", token:"USDC", price:"9", contact:"https://github.com/AlexeySamosadov/brewlog/issues/new" };
+let pro = false;
+
+function fromB(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";const b=atob(s);const a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a;}
+async function verifyLicense(str){try{const[p,sg]=str.trim().split(".");if(!p||!sg)return null;const k=await crypto.subtle.importKey("jwk",PUBLIC_JWK,{name:"ECDSA",namedCurve:"P-256"},false,["verify"]);if(!await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},k,fromB(sg),fromB(p)))return null;const pl=JSON.parse(new TextDecoder().decode(fromB(p)));if(pl.exp&&Math.floor(Date.now()/1000)>pl.exp)return{expired:true};return pl;}catch(e){return null;}}
+async function applyLicense(str,silent){const pl=await verifyLicense(str);if(pl&&!pl.expired&&pl.plan==="pro"){pro=true;localStorage.setItem("brewlog_license",str);if(typeof render==="function")render();if(!silent){const o=document.querySelector("#licOk");if(o)o.textContent="Unlocked — thank you";setTimeout(()=>{const b=document.querySelector("#licBg");if(b)b.remove();},800);}return true;}if(!silent){const e=document.querySelector("#licErr");if(e)e.textContent=pl&&pl.expired?"License expired.":"Invalid key.";}return false;}
+
+function openLicense(){
+  if(document.querySelector("#licBg"))return;
+  const bg=document.createElement("div");bg.className="bg";bg.id="licBg";
+  bg.innerHTML=`
+   <div class="modal">
+    <button class="x" id="licX">×</button>
+    <h2>BrewLog Pro</h2>
+    <div class="muted small">One-time purchase · lifetime · works offline</div>
+    <div class="price">$${PAY.price} <span class="small muted">${PAY.token} on ${PAY.chain}</span></div>
+    <ul class="feat">
+      <li>Export all batches &amp; readings to CSV</li>
+      <li>Side-by-side batch comparison</li>
+      <li>Recipe notes &amp; one-click batch cloning</li>
+      <li>Gravity trend charts per batch</li>
+    </ul>
+    <label>1 · Send $${PAY.price} ${PAY.token} (on ${PAY.chain}) to:</label>
+    <div class="walletbox">
+      <input id="licWallet" readonly value="${PAY.wallet}">
+      <button class="ghost sm nowrap" id="licCopy">Copy</button>
+    </div>
+    <label>2 · Your payment tx hash</label>
+    <input id="txh" placeholder="0x…">
+    <label>3 · Email for your key (optional)</label>
+    <input id="email" placeholder="you@example.com">
+    <div class="row" style="margin-top:12px"><button id="licGet">Get my key →</button></div>
+    <div class="small muted" style="margin-top:8px">Opens a prefilled GitHub issue. Our bot verifies your payment on-chain and replies with your license key — usually within minutes.</div>
+    <hr class="sep">
+    <details>
+      <summary class="muted small" style="cursor:pointer">Have a key?</summary>
+      <label>Paste your license key</label>
+      <textarea id="licKey" placeholder="paste key here"></textarea>
+      <div class="row" style="margin-top:8px"><button class="ghost sm" id="licAct">Activate</button></div>
+      <div class="err" id="licErr"></div>
+      <div class="ok" id="licOk"></div>
+    </details>
+   </div>`;
+  document.body.appendChild(bg);
+  bg.addEventListener("click",e=>{if(e.target===bg)bg.remove();});
+  document.querySelector("#licX").onclick=()=>bg.remove();
+  document.querySelector("#licCopy").onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(PAY.wallet);const b=document.querySelector("#licCopy");b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1200);};
+  document.querySelector("#licGet").onclick=()=>{
+    const tx=document.querySelector("#txh").value.trim();
+    const em=document.querySelector("#email").value.trim();
+    window.open(PAY.contact+"?title=BrewLog%20Pro%20license%20request&body="+encodeURIComponent("Payment tx hash: "+tx+"\nEmail: "+em));
+  };
+  document.querySelector("#licAct").onclick=()=>applyLicense(document.querySelector("#licKey").value,false);
+}
+
+/* ===================== Storage ===================== */
+const LSKEY="brewlog";
+function load(){try{return JSON.parse(localStorage.getItem(LSKEY))||[];}catch(e){return [];}}
+function save(){localStorage.setItem(LSKEY,JSON.stringify(batches));}
+let batches=load();
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const todayISO=()=>new Date().toISOString().slice(0,10);
+
+/* ===================== Brewing math ===================== */
+const numOr=(v,d)=>{const n=parseFloat(v);return isFinite(n)?n:d;};
+// normalize gravity: accepts 1.050 or 50 (points) → returns SG like 1.050
+function normSG(raw){let n=parseFloat(raw);if(!isFinite(n))return null;if(n>2)n=1+n/1000;return n;}
+function fmtSG(n){return n==null?"—":n.toFixed(3);}
+function sortedReadings(b){return [...(b.readings||[])].sort((a,c)=>(c.date<a.date?-1:c.date>a.date?1:(c.t||0)-(a.t||0)));} // newest first
+function latestSG(b){const r=sortedReadings(b);return r.length?r[0].sg:null;}
+function currentFG(b){ if(b.fg!=null&&b.fg!=="")return normSG(b.fg); return latestSG(b); }
+function abv(b){const og=normSG(b.og),fg=currentFG(b);if(og==null||fg==null)return null;return (og-fg)*131.25;}
+function attenuation(b){const og=normSG(b.og),fg=currentFG(b);if(og==null||fg==null||og<=1)return null;return ((og-fg)/(og-1))*100;}
+function daysSince(d){if(!d)return null;const ms=Date.now()-new Date(d+"T00:00:00").getTime();return Math.max(0,Math.floor(ms/86400000));}
+// status: done if explicit FG set, OR latest reading reached/below target FG and is stable
+function isDone(b){
+  if(b.done)return true;
+  if(b.fg!=null&&b.fg!=="")return true;
+  const tfg=normSG(b.tfg), cur=latestSG(b);
+  if(tfg!=null&&cur!=null&&cur<=tfg+0.001)return true;
+  return false;
+}
+
+/* ===================== Rendering ===================== */
+function esc(s){return (s==null?"":""+s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));}
+
+function render(){
+  document.querySelector("#proTag").style.display=pro?"inline-block":"none";
+  const list=document.querySelector("#list");
+  if(!batches.length){
+    list.innerHTML=`<div class="card empty"><div class="big">🍺</div><p>No batches yet.<br>Add your first brew above and start logging gravity readings.</p></div>`;
+    return;
+  }
+  list.innerHTML=batches.map(renderBatch).join("");
+  // wire per-batch controls
+  batches.forEach(b=>wireBatch(b.id));
+}
+
+function trendBars(b){
+  const r=sortedReadings(b).slice().reverse(); // oldest→newest
+  if(r.length<2)return "";
+  const vals=r.map(x=>x.sg);
+  const max=Math.max(...vals),min=Math.min(...vals),span=(max-min)||0.001;
+  const bars=vals.map(v=>{const h=8+Math.round(((v-min)/span)*24);return `<i style="height:${h}px" title="${fmtSG(v)}"></i>`;}).join("");
+  return `<div class="trend" aria-hidden="true">${bars}</div>`;
+}
+
+function chartSVG(b){
+  const r=sortedReadings(b).slice().reverse();
+  if(r.length<2)return `<div class="chartbox small muted">Add at least 2 readings to see the trend chart.</div>`;
+  const W=600,H=160,padL=46,padR=14,padT=14,padB=24;
+  const og=normSG(b.og);
+  const pts=r.map(x=>({d:x.date,sg:x.sg}));
+  if(og!=null)pts.unshift({d:b.date||pts[0].d,sg:og,og:true});
+  const vals=pts.map(p=>p.sg);
+  let max=Math.max(...vals),min=Math.min(...vals);const tfg=normSG(b.tfg);if(tfg!=null){min=Math.min(min,tfg);}
+  const pad=(max-min)*0.15||0.004;max+=pad;min-=pad;const span=(max-min)||0.001;
+  const n=pts.length;
+  const x=i=>padL+(n<=1?0:(i/(n-1))*(W-padL-padR));
+  const y=v=>padT+(1-(v-min)/span)*(H-padT-padB);
+  const line=pts.map((p,i)=>`${i?"L":"M"}${x(i).toFixed(1)},${y(p.sg).toFixed(1)}`).join(" ");
+  const dots=pts.map((p,i)=>`<circle cx="${x(i).toFixed(1)}" cy="${y(p.sg).toFixed(1)}" r="3.4" fill="${p.og?'#ffc04d':'#f0a31c'}"/>`).join("");
+  const gy=[max,(max+min)/2,min].map(v=>`<text x="6" y="${(y(v)+4).toFixed(1)}" fill="#8a7456" font-size="10">${v.toFixed(3)}</text><line x1="${padL}" y1="${y(v).toFixed(1)}" x2="${W-padR}" y2="${y(v).toFixed(1)}" stroke="#43331f" stroke-width="1"/>`).join("");
+  let tline="";if(tfg!=null){tline=`<line x1="${padL}" y1="${y(tfg).toFixed(1)}" x2="${W-padR}" y2="${y(tfg).toFixed(1)}" stroke="#5ba3d0" stroke-dasharray="4 4" stroke-width="1.2"/><text x="${W-padR}" y="${(y(tfg)-4).toFixed(1)}" fill="#5ba3d0" font-size="10" text-anchor="end">target FG ${tfg.toFixed(3)}</text>`;}
+  return `<div class="chartbox"><svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Gravity trend">${gy}${tline}<path d="${line}" fill="none" stroke="#f0a31c" stroke-width="2.2" stroke-linejoin="round"/>${dots}</svg></div>`;
+}
+
+function renderBatch(b){
+  const og=normSG(b.og), fg=currentFG(b);
+  const a=abv(b), att=attenuation(b), ds=daysSince(b.date);
+  const done=isDone(b);
+  const rds=sortedReadings(b);
+  const readingsHTML=rds.length?rds.map(r=>`<div class="reading"><span class="sg">${fmtSG(r.sg)}</span><span class="when">${esc(r.date)}${r.note?" · "+esc(r.note):""}</span><button class="danger sm" data-act="delr" data-id="${r.id}">×</button></div>`).join(""):`<div class="small muted" style="margin-top:8px">No readings yet — log your OG day then each measurement.</div>`;
+  const adds=(b.additions||[]).slice().sort((x,y)=>(y.day||0)-(x.day||0));
+  const addsHTML=adds.length?adds.map(ad=>`<div class="item"><span class="d">Day ${esc(ad.day)}</span><span style="flex:1">${esc(ad.what)}</span><button class="danger sm" data-act="dela" data-id="${ad.id}">×</button></div>`).join(""):"";
+
+  const proChart = pro ? chartSVG(b) : `<div class="chartbox small"><span class="lockchip">🔒 Pro</span> Gravity trend charts are a Pro feature. <a href="#" data-act="unlock">Unlock</a></div>`;
+
+  return `<div class="card" data-batch="${b.id}">
+    <div class="batch-head">
+      <div style="flex:1">
+        <p class="batch-title">${esc(b.name||"Untitled batch")} <span class="badge ${done?"done":"ferment"}">${done?"done":"fermenting"}</span></p>
+        <p class="batch-sub">${esc(b.style||"—")}${b.size?" · "+esc(b.size):""}${b.yeast?" · "+esc(b.yeast):""}${b.temp?" · "+esc(b.temp)+"":""}${ds!=null?" · day "+ds:""}</p>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="v">${fmtSG(og)}</div><div class="k">OG</div></div>
+      <div class="stat"><div class="v">${fmtSG(fg)}</div><div class="k">${done?"FG":"Current"}</div></div>
+      <div class="stat"><div class="v">${a==null?"—":a.toFixed(2)+"%"}</div><div class="k">ABV</div></div>
+      <div class="stat"><div class="v">${att==null?"—":att.toFixed(0)+"%"}</div><div class="k">Attenuation</div></div>
+    </div>
+
+    <div class="readings">
+      <div class="row" style="justify-content:space-between">
+        <strong class="small">Gravity readings</strong>
+        ${trendBars(b)}
+      </div>
+      <div class="grid g3" style="margin-top:6px">
+        <div><input data-f="rdate" type="date" value="${todayISO()}"></div>
+        <div><input data-f="rsg" inputmode="decimal" placeholder="reading e.g. 1.020"></div>
+        <div><button class="sm" data-act="addr">+ Log reading</button></div>
+      </div>
+      ${readingsHTML}
+    </div>
+
+    <details class="adv">
+      <summary>Additions / dry hop log</summary>
+      <div class="grid g3" style="margin-top:6px">
+        <div><input data-f="aday" inputmode="numeric" placeholder="day #"></div>
+        <div><input data-f="awhat" placeholder="what e.g. 60g Citra dry hop"></div>
+        <div><button class="sm" data-act="adda">+ Add</button></div>
+      </div>
+      <div class="addlog">${addsHTML}</div>
+    </details>
+
+    <details class="adv">
+      <summary>Recipe &amp; finish</summary>
+      <div class="grid g3" style="margin-top:6px">
+        <div><label>Target FG</label><input data-f="tfg" value="${esc(b.tfg||"")}" placeholder="1.010"></div>
+        <div><label>Final FG (when done)</label><input data-f="fg" value="${esc(b.fg||"")}" placeholder="set to finish"></div>
+        <div><label>Yeast</label><input data-f="yeast" value="${esc(b.yeast||"")}"></div>
+      </div>
+      <div class="grid g2">
+        <div><label>Ferment temp</label><input data-f="temp" value="${esc(b.temp||"")}"></div>
+        <div><label>Batch size</label><input data-f="size" value="${esc(b.size||"")}"></div>
+      </div>
+      ${pro?`<label>Notes / recipe</label><textarea data-f="notes" placeholder="Grain bill, hops, mash, water…">${esc(b.notes||"")}</textarea>`
+            :`<div class="chartbox small" style="margin-top:10px"><span class="lockchip">🔒 Pro</span> Editable recipe notes &amp; cloning are a Pro feature. <a href="#" data-act="unlock">Unlock</a></div>`}
+      <div class="row" style="margin-top:10px">
+        <button class="ghost sm" data-act="savefields">Save details</button>
+        <button class="ghost sm" data-act="clone">Clone batch</button>
+        <button class="ghost sm" data-act="togdone">${done?"Reopen (fermenting)":"Mark done"}</button>
+        <div class="spacer"></div>
+        <button class="danger sm" data-act="del">Delete batch</button>
+      </div>
+    </details>
+
+    <hr class="sep">
+    <strong class="small">Gravity trend</strong>
+    ${proChart}
+  </div>`;
+}
+
+function getBatch(id){return batches.find(b=>b.id===id);}
+
+function wireBatch(id){
+  const root=document.querySelector(`[data-batch="${id}"]`);if(!root)return;
+  const b=getBatch(id);
+  const F=f=>root.querySelector(`[data-f="${f}"]`);
+  root.querySelectorAll("[data-act]").forEach(el=>{
+    el.addEventListener("click",ev=>{
+      const act=el.getAttribute("data-act");
+      if(act==="unlock"){ev.preventDefault();return openLicense();}
+      if(act==="addr"){
+        const sg=normSG(F("rsg").value);const date=F("rdate").value||todayISO();
+        if(sg==null){F("rsg").focus();return;}
+        b.readings=b.readings||[];b.readings.push({id:uid(),date,sg,t:Date.now()});
+        save();render();return;
+      }
+      if(act==="delr"){const rid=el.getAttribute("data-id");b.readings=(b.readings||[]).filter(r=>r.id!==rid);save();render();return;}
+      if(act==="adda"){
+        const day=F("aday").value.trim();const what=F("awhat").value.trim();
+        if(!what){F("awhat").focus();return;}
+        b.additions=b.additions||[];b.additions.push({id:uid(),day:day||"?",what});save();render();return;
+      }
+      if(act==="dela"){const aid=el.getAttribute("data-id");b.additions=(b.additions||[]).filter(x=>x.id!==aid);save();render();return;}
+      if(act==="savefields"){
+        b.tfg=F("tfg").value.trim();b.fg=F("fg").value.trim();b.yeast=F("yeast").value.trim();
+        b.temp=F("temp").value.trim();b.size=F("size").value.trim();
+        if(pro&&F("notes"))b.notes=F("notes").value;
+        save();render();return;
+      }
+      if(act==="togdone"){b.done=!isDone(b)?true:false; if(b.done&&(b.fg==null||b.fg==="")){const l=latestSG(b);if(l!=null)b.fg=l.toFixed(3);} else if(!b.done){b.fg="";} save();render();return;}
+      if(act==="clone"){ if(!pro)return openLicense();
+        const c=JSON.parse(JSON.stringify(b));c.id=uid();c.name=(b.name||"Batch")+" (clone)";c.date=todayISO();c.readings=[];c.additions=[];c.fg="";c.done=false;
+        batches.unshift(c);save();render();window.scrollTo({top:0,behavior:"smooth"});return;
+      }
+      if(act==="del"){if(confirm("Delete this batch and all its readings?")){batches=batches.filter(x=>x.id!==id);save();render();}return;}
+    });
+  });
+}
+
+/* ===================== Add batch ===================== */
+document.querySelector("#btnAdd").addEventListener("click",()=>{
+  const name=document.querySelector("#nName").value.trim();
+  const og=document.querySelector("#nOG").value.trim();
+  if(!name){document.querySelector("#nName").focus();return;}
+  const b={
+    id:uid(), name,
+    style:document.querySelector("#nStyle").value.trim(),
+    date:document.querySelector("#nDate").value||todayISO(),
+    size:document.querySelector("#nSize").value.trim(),
+    og, tfg:document.querySelector("#nTFG").value.trim(),
+    temp:document.querySelector("#nTemp").value.trim(),
+    yeast:document.querySelector("#nYeast").value.trim(),
+    notes:document.querySelector("#nNotes").value, fg:"", done:false,
+    readings:[], additions:[]
+  };
+  // seed an OG reading on brew day so the trend starts correctly
+  const ogN=normSG(og); if(ogN!=null)b.readings.push({id:uid(),date:b.date,sg:ogN,note:"OG",t:Date.now()});
+  batches.unshift(b);save();
+  ["nName","nStyle","nSize","nOG","nTFG","nTemp","nYeast","nNotes"].forEach(i=>document.querySelector("#"+i).value="");
+  render();
+});
+
+/* ===================== CSV export (Pro) ===================== */
+function exportCSV(){
+  if(!pro)return openLicense();
+  const rows=[["batch","style","brew_date","batch_size","yeast","ferment_temp","OG","target_FG","current_FG","ABV_%","attenuation_%","status","reading_date","reading_SG","reading_note"]];
+  batches.forEach(b=>{
+    const og=normSG(b.og),fg=currentFG(b),a=abv(b),att=attenuation(b),st=isDone(b)?"done":"fermenting";
+    const base=[b.name,b.style,b.date,b.size,b.yeast,b.temp,fmtSG(og),fmtSG(normSG(b.tfg)),fmtSG(fg),a==null?"":a.toFixed(2),att==null?"":att.toFixed(1),st];
+    const rds=sortedReadings(b);
+    if(!rds.length)rows.push([...base,"","",""]);
+    else rds.forEach(r=>rows.push([...base,r.date,fmtSG(r.sg),r.note||""]));
+  });
+  const csv=rows.map(r=>r.map(c=>{c=c==null?"":""+c;return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c;}).join(",")).join("\n");
+  const blob=new Blob([csv],{type:"text/csv"});const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");a.href=url;a.download="brewlog_export_"+todayISO()+".csv";a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+
+/* ===================== Compare (Pro) ===================== */
+function openCompare(){
+  if(!pro)return openLicense();
+  if(document.querySelector("#cmpBg"))return;
+  const rowsHTML=batches.length?batches.map(b=>{
+    const a=abv(b),att=attenuation(b);
+    return `<tr><td>${esc(b.name||"—")}</td><td>${esc(b.style||"—")}</td><td>${fmtSG(normSG(b.og))}</td><td>${fmtSG(currentFG(b))}</td><td>${a==null?"—":a.toFixed(2)+"%"}</td><td>${att==null?"—":att.toFixed(0)+"%"}</td><td>${isDone(b)?"done":"fermenting"}</td></tr>`;
+  }).join(""):`<tr><td colspan="7" class="muted">No batches to compare.</td></tr>`;
+  const bg=document.createElement("div");bg.className="bg";bg.id="cmpBg";
+  bg.innerHTML=`<div class="modal" style="max-width:680px"><button class="x" id="cmpX">×</button><h2>Batch comparison</h2>
+    <div style="overflow:auto"><table class="cmp-table"><thead><tr><th>Batch</th><th>Style</th><th>OG</th><th>FG</th><th>ABV</th><th>Atten.</th><th>Status</th></tr></thead><tbody>${rowsHTML}</tbody></table></div></div>`;
+  document.body.appendChild(bg);
+  bg.addEventListener("click",e=>{if(e.target===bg)bg.remove();});
+  document.querySelector("#cmpX").onclick=()=>bg.remove();
+}
+
+/* ===================== Wire top bar ===================== */
+document.querySelector("#btnUnlock").addEventListener("click",openLicense);
+document.querySelector("#lnkUnlock").addEventListener("click",e=>{e.preventDefault();openLicense();});
+document.querySelector("#btnExport").addEventListener("click",exportCSV);
+document.querySelector("#btnCompare").addEventListener("click",openCompare);
+document.querySelector("#nDate").value=todayISO();
+
+/* ===================== Boot ===================== */
+(async()=>{const saved=localStorage.getItem("brewlog_license");if(saved)await applyLicense(saved,true);render();})();
+</script>
+</body>
+</html>

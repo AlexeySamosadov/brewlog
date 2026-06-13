@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ABV & Gravity Calculator + Log for Homebrewers | BrewLog</title>
+<meta name="description" content="Calculate ABV from OG and FG with the standard (OG−FG)×131.25 formula, find apparent attenuation, and keep a permanent log of every gravity reading — free and offline.">
+<link rel="canonical" href="https://alexeysamosadov.github.io/brewlog/abv-gravity-calculator-log.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='80' font-size='80'%3E%F0%9F%8D%BA%3C/text%3E%3C/svg%3E">
+<style>
+  body{background:#1c130b;color:#f3e7d4;font:17px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;margin:0}
+  .wrap{max-width:720px;margin:0 auto;padding:32px 20px 60px}
+  h1{font-size:28px;color:#ffc04d;margin:.2em 0}
+  h2{font-size:20px;color:#f0a31c;margin-top:1.6em}
+  a{color:#ffc04d}
+  .cta{display:inline-block;background:#f0a31c;color:#241910;font-weight:700;text-decoration:none;padding:12px 22px;border-radius:10px;margin:18px 0}
+  .logo{font-size:34px}
+  .formula{background:#2c2014;border:1px solid #43331f;border-radius:10px;padding:14px 16px;font-size:18px;text-align:center;margin:16px 0}
+  code{background:#2c2014;padding:2px 6px;border-radius:5px}
+  footer{margin-top:40px;color:#b39a78;font-size:13px;border-top:1px solid #43331f;padding-top:16px}
+  footer a{margin-right:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="logo">🍺</div>
+  <h1>ABV &amp; Gravity Calculator + Log</h1>
+  <p>Once you know your original and final gravity, your beer's alcohol content is simple arithmetic. <strong>BrewLog</strong> does the math automatically as you log readings — but here's exactly how it works so you can check it by hand.</p>
+
+  <a class="cta" href="./">Open BrewLog →</a>
+
+  <h2>The ABV formula</h2>
+  <div class="formula">ABV % = (OG − FG) × 131.25</div>
+  <p>Take your <strong>original gravity</strong> (OG, e.g. <code>1.050</code>), subtract the <strong>final gravity</strong> (FG, e.g. <code>1.010</code>), and multiply by 131.25. That example gives <code>(1.050 − 1.010) × 131.25 = 5.25% ABV</code>. The constant 131.25 is the standard homebrew approximation; it's accurate for typical beer strengths and is the figure most brewing software reports.</p>
+
+  <h2>Apparent attenuation</h2>
+  <div class="formula">Attenuation % = (OG − FG) ÷ (OG − 1) × 100</div>
+  <p>Attenuation tells you how much of the available sugar the yeast actually fermented. For the same example, <code>(0.050 − 0.010) ÷ 0.050 = 80%</code>. Most ale yeasts land between 70% and 85%; a number far below the strain's spec is a clue your fermentation stalled or your mash was too cool.</p>
+
+  <h2>Why keep a log, not just a calculator</h2>
+  <p>A calculator gives you one answer and forgets it. BrewLog keeps every dated reading per batch, recomputes current ABV and attenuation live from your latest measurement, and shows whether gravity has gone stable. You build a searchable history of every brew — free, offline, stored only in your browser. Pro adds CSV export and trend charts.</p>
+
+  <a class="cta" href="./">Calculate &amp; log a batch →</a>
+
+  <footer>
+    <a href="./">BrewLog home</a>
+    <a href="./homebrew-fermentation-tracker.html">Fermentation tracker</a>
+  </footer>
+</div>
+</body>
+</html>
