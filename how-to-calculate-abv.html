@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Calculate ABV from OG and FG — Formula & Examples | BrewLog</title>
+<meta name="description" content="Calculate your beer's ABV with the standard (OG−FG)×131.25 formula. Step-by-step worked examples, the more accurate alternate formula, and how to read your gravity numbers.">
+<link rel="canonical" href="https://alexeysamosadov.github.io/brewlog/how-to-calculate-abv.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='80' font-size='80'%3E%F0%9F%8D%BA%3C/text%3E%3C/svg%3E">
+<style>
+  body{background:#1c130b;color:#f3e7d4;font:17px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;margin:0}
+  .wrap{max-width:720px;margin:0 auto;padding:32px 20px 60px}
+  h1{font-size:28px;color:#ffc04d;margin:.2em 0}
+  h2{font-size:20px;color:#f0a31c;margin-top:1.6em}
+  a{color:#ffc04d}
+  .cta{display:inline-block;background:#f0a31c;color:#241910;font-weight:700;text-decoration:none;padding:12px 22px;border-radius:10px;margin:18px 0}
+  .logo{font-size:34px}
+  .formula{background:#2c2014;border:1px solid #43331f;border-radius:10px;padding:14px 16px;font-size:18px;text-align:center;margin:16px 0}
+  code{background:#2c2014;padding:2px 6px;border-radius:5px}
+  footer{margin-top:40px;color:#b39a78;font-size:13px;border-top:1px solid #43331f;padding-top:16px}
+  footer a{margin-right:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="logo">🍺</div>
+  <h1>How to Calculate ABV</h1>
+  <p>ABV — alcohol by volume — is just the difference between two gravity readings, scaled by a constant. Take a reading before fermentation (original gravity) and another when it's finished (final gravity), and the math falls right out. Here's exactly how to do it by hand.</p>
+
+  <a class="cta" href="./">Open BrewLog →</a>
+
+  <h2>The standard formula</h2>
+  <div class="formula">ABV % = (OG − FG) × 131.25</div>
+  <p>Subtract your <strong>final gravity</strong> from your <strong>original gravity</strong>, then multiply the gravity points by 131.25. That single constant is the homebrew standard and is what most brewing apps report.</p>
+
+  <h2>Worked example 1 — a typical pale ale</h2>
+  <p>You measured <code>OG = 1.050</code> and after two stable readings <code>FG = 1.010</code>.</p>
+  <div class="formula">(1.050 − 1.010) × 131.25 = 0.040 × 131.25 = 5.25% ABV</div>
+  <p>So your pale ale is a sessionable 5.25%.</p>
+
+  <h2>Worked example 2 — a strong IPA</h2>
+  <p>A bigger beer: <code>OG = 1.066</code>, <code>FG = 1.012</code>.</p>
+  <div class="formula">(1.066 − 1.012) × 131.25 = 0.054 × 131.25 ≈ 7.09% ABV</div>
+  <p>Notice the only thing that changes is the gravity drop — the wider the gap between OG and FG, the more sugar the yeast converted to alcohol.</p>
+
+  <h2>A more accurate formula for strong beers</h2>
+  <p>The simple ×131.25 formula slightly under-reports as ABV climbs past about 7–8%. For big beers, brewers often use the Hall alternate equation:</p>
+  <div class="formula">ABV % = (76.08 × (OG − FG) ÷ (1.775 − OG)) × (FG ÷ 0.794)</div>
+  <p>Run example 2 through it and you get roughly 7.2%, a touch higher than the simple formula. For everyday session and standard-strength beer, the difference is small enough that ×131.25 is perfectly fine.</p>
+
+  <h2>Reading your gravity numbers</h2>
+  <p>Gravity is measured against water at <code>1.000</code>; sugar makes wort denser, so unfermented wort reads above 1.000 and drops as yeast eats the sugar. Remember to temperature-correct hydrometer readings, since a warm sample reads artificially low. Calibration matters: an OG that's off by 0.002 shifts your ABV by about a quarter of a percent.</p>
+
+  <p>BrewLog does all of this automatically — log your OG and each dated FG reading and it computes live ABV and attenuation, so you never have to reach for a calculator. It's free, offline, and private to your browser.</p>
+
+  <a class="cta" href="./">Calculate & log a batch →</a>
+
+  <footer>
+    <a href="./">BrewLog home</a>
+    <a href="./abv-gravity-calculator-log.html">ABV &amp; gravity calculator</a>
+    <a href="./how-to-take-a-hydrometer-reading.html">Take a hydrometer reading</a>
+  </footer>
+</div>
+</body>
+</html>
